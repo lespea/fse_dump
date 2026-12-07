@@ -86,12 +86,24 @@ pub fn scratch(name: &str) -> Scratch {
 }
 
 pub fn set_a_year_old(path: &Path) {
-    let a_year_ago = SystemTime::now() - Duration::from_secs(365 * 24 * 60 * 60);
+    set_modified(
+        path,
+        SystemTime::now() - Duration::from_secs(365 * 24 * 60 * 60),
+    );
+}
+
+/// `fs::copy` can carry the source's mtime over (macOS clones the file), so a copy of a fixture
+/// is only as fresh as the checkout unless it is touched
+pub fn set_fresh(path: &Path) {
+    set_modified(path, SystemTime::now());
+}
+
+fn set_modified(path: &Path, time: SystemTime) {
     fs::File::options()
         .write(true)
         .open(path)
         .unwrap()
-        .set_modified(a_year_ago)
+        .set_modified(time)
         .unwrap();
 }
 

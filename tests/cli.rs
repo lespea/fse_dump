@@ -131,16 +131,18 @@ fn unparseable_input_fails() {
 
 #[test]
 fn old_files_in_a_directory_are_skipped_with_a_warning() {
-    // A checkout does not preserve mtimes, so build a directory with one log a year old and
-    // one fresh copy, plus a decoy that the hex-name scan must ignore.
+    // The fixture's mtime is whenever it was checked out, so build a directory with one log a
+    // year old and one fresh copy, plus a decoy that the hex-name scan must ignore.
     let dir = scratch("old-files");
     let logs = dir.join("logs");
     fs::create_dir(&logs).unwrap();
     let old_log = logs.join("000000000342c4f2");
+    let new_log = logs.join("000000000342c4f3");
     fs::copy(FIXTURE, &old_log).unwrap();
-    fs::copy(FIXTURE, logs.join("000000000342c4f3")).unwrap();
+    fs::copy(FIXTURE, &new_log).unwrap();
     fs::copy(FIXTURE, logs.join("not-a-log.gz")).unwrap();
     set_a_year_old(&old_log);
+    set_fresh(&new_log);
 
     // The skip is reported even when the records go to stdout
     let out = fse_dump(&["dump", "--json", "-", path_str(&logs)]);
