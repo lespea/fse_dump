@@ -381,7 +381,7 @@ impl Dump {
                         walkdir::WalkDir::new(path)
                             .max_depth(1)
                             .follow_links(true)
-                            .sort_by(|a, b| a.file_name().cmp(b.file_name()))
+                            .sort_by_file_name()
                             .into_iter()
                             .for_each(|e| match e {
                                 Ok(e) => {
